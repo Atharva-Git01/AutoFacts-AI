@@ -1,0 +1,8 @@
+{
+  "workflowId": "workflow_1766012923967",
+  "startTime": "2025-12-17T23:08:43.967Z",
+  "steps": [],
+  "status": "failed",
+  "error": "Failed to discover trends: Request failed with status code 400",
+  "endTime": "2025-12-17T23:08:44.731Z"
+}

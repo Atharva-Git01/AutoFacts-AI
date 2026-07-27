@@ -1,0 +1,8 @@
+{
+  "workflowId": "workflow_1766408427175",
+  "startTime": "2025-12-22T13:00:27.175Z",
+  "steps": [],
+  "status": "failed",
+  "error": "Cannot read properties of undefined (reading 'discoverTrends')",
+  "endTime": "2025-12-22T13:00:27.178Z"
+}

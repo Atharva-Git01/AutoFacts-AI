@@ -1,0 +1,21 @@
+{
+  "workflowId": "workflow_1766012443199",
+  "startTime": "2025-12-17T23:00:43.199Z",
+  "steps": [
+    {
+      "step": 1,
+      "name": "trend_discovery",
+      "status": "completed",
+      "count": 5
+    },
+    {
+      "step": 2,
+      "name": "deduplication",
+      "status": "completed",
+      "count": 5
+    }
+  ],
+  "status": "failed",
+  "error": "Failed to generate script: Request failed with status code 404",
+  "endTime": "2025-12-17T23:01:01.174Z"
+}

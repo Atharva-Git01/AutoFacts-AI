@@ -1,0 +1,30 @@
+{
+  "checkpoint": "script_validation",
+  "decision": "APPROVED",
+  "votes": [
+    {
+      "model": "LLaMA_3.1",
+      "decision": "APPROVE",
+      "reason": "Script meets generation criteria",
+      "confidence": 0.85
+    },
+    {
+      "model": "DeepSeek_R1",
+      "decision": "APPROVE",
+      "reason": "Both facts are accurate and verifiable.",
+      "confidence": 1
+    },
+    {
+      "model": "Qwen_Safety",
+      "decision": "APPROVE",
+      "reason": "All facts are accurate and suitable for a general audience.",
+      "confidence": 1
+    }
+  ],
+  "approvals": 3,
+  "rejections": 0,
+  "totalVotes": 3,
+  "tieBreaker": null,
+  "routerRejected": false,
+  "timestamp": "2025-12-19T09:12:52.673Z"
+}

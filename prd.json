@@ -1,0 +1,218 @@
+{
+    "project_metadata": {
+        "project_name": "AutoFacts_AI",
+        "version": "1.0.0",
+        "objective": "Build a zero-cost, semi-automated YouTube Shorts content system focused on factual content, optimized for fastest monetization, with an LLM Council providing continuous oversight, validation, and quality control.",
+        "budget_constraint": "ZERO_COST_PRE_MONETIZATION",
+        "primary_success_metric": "YouTube_Shorts_Monetization_Approval"
+    },
+    "platform_strategy": {
+        "primary_platform": "YouTube_Shorts",
+        "secondary_platforms": [],
+        "upload_policy": {
+            "initial_phase": "manual_upload_only",
+            "manual_upload_count": 50,
+            "post_warmup": "automation_allowed"
+        }
+    },
+    "content_niche": {
+        "primary_niche": "FACTS",
+        "allowed_categories": [
+            "human_psychology_non_medical",
+            "brain_facts_non_diagnostic",
+            "space_facts",
+            "ancient_history_pre_1900",
+            "animal_facts"
+        ],
+        "blocked_categories": [
+            "medical_advice",
+            "financial_advice",
+            "politics",
+            "news",
+            "speculative_science",
+            "opinion_based_content"
+        ]
+    },
+    "content_format": {
+        "video_type": "short_form",
+        "aspect_ratio": "9:16",
+        "duration_seconds": {
+            "min": 25,
+            "max": 40
+        },
+        "facts_per_video": {
+            "min": 1,
+            "max": 3
+        },
+        "voice_policy": {
+            "initial_phase": "text_only_or_system_tts",
+            "post_monetization": "neural_tts_allowed"
+        }
+    },
+    "tech_stack": {
+        "runtime": "Node.js",
+        "language": "JavaScript",
+        "containerization": "Docker",
+        "automation_engine": "n8n_self_hosted",
+        "video_engine": "FFmpeg",
+        "storage": "local_filesystem_and_json",
+        "operating_mode": "local_execution"
+    },
+    "llm_stack": {
+        "models": {
+            "primary_generation": {
+                "model": "ChatGPT_5.0_Go",
+                "responsibilities": [
+                    "script_generation",
+                    "hook_generation",
+                    "caption_generation"
+                ]
+            },
+            "trend_analysis": {
+                "model": "Perplexity_Premium",
+                "responsibilities": [
+                    "trend_discovery",
+                    "topic_validation",
+                    "fact_cross_reference"
+                ]
+            },
+            "quality_control": {
+                "model": "Gemini_3_Pro",
+                "responsibilities": [
+                    "fact_safety_check",
+                    "tone_consistency",
+                    "policy_compliance_review"
+                ]
+            }
+        }
+    },
+    "llm_council": {
+        "enabled": true,
+        "members": [
+            "ChatGPT_5.0_Go",
+            "Gemini_3_Pro",
+            "Perplexity_Premium"
+        ],
+        "council_role": "oversight_and_governance",
+        "checkpoints": [
+            "post_script_generation",
+            "post_metadata_generation",
+            "pre_upload_approval"
+        ],
+        "consensus_rules": {
+            "approval_condition": "minimum_2_of_3_models_approve",
+            "rejection_condition": "2_or_more_models_reject",
+            "tie_breaker": "Gemini_3_Pro"
+        },
+        "failure_handling": {
+            "max_regeneration_attempts": 2,
+            "post_failure_action": "flag_for_manual_review"
+        }
+    },
+    "workflow_definition": {
+        "trigger": {
+            "type": "cron",
+            "frequency": "12_hours",
+            "max_runs_per_day": 2
+        },
+        "steps": [
+            {
+                "step": 1,
+                "name": "trend_discovery",
+                "engine": "Perplexity_Premium",
+                "output": "validated_topic_list"
+            },
+            {
+                "step": 2,
+                "name": "topic_deduplication",
+                "engine": "n8n_function_node",
+                "rules": "reject_topics_used_within_last_7_days"
+            },
+            {
+                "step": 3,
+                "name": "script_generation",
+                "engine": "ChatGPT_5.0_Go",
+                "constraints": {
+                    "max_words_per_fact": 12,
+                    "no_speculative_language": true,
+                    "no_advice_language": true
+                }
+            },
+            {
+                "step": 4,
+                "name": "llm_council_validation_script",
+                "engine": "LLM_Council",
+                "required_approval": true
+            },
+            {
+                "step": 5,
+                "name": "video_assembly",
+                "engine": "FFmpeg",
+                "input_assets": "local_stock_images",
+                "output": "mp4_9_16"
+            },
+            {
+                "step": 6,
+                "name": "metadata_generation",
+                "engine": "ChatGPT_5.0_Go",
+                "constraints": {
+                    "no_clickbait": true,
+                    "max_hashtags": 5
+                }
+            },
+            {
+                "step": 7,
+                "name": "llm_council_validation_metadata",
+                "engine": "LLM_Council",
+                "required_approval": true
+            },
+            {
+                "step": 8,
+                "name": "upload",
+                "engine": "manual_initial_then_api",
+                "platform": "YouTube_Shorts"
+            },
+            {
+                "step": 9,
+                "name": "analytics_tracking",
+                "engine": "local_csv_or_json",
+                "metrics": [
+                    "views",
+                    "retention",
+                    "likes",
+                    "subscribers"
+                ]
+            }
+        ]
+    },
+    "risk_controls": {
+        "anti_hallucination": {
+            "short_outputs_only": true,
+            "blocked_words": [
+                "may",
+                "might",
+                "could",
+                "scientists_say",
+                "studies_show"
+            ]
+        },
+        "anti_spam": {
+            "upload_caps": true,
+            "template_variation": true
+        }
+    },
+    "execution_rules": {
+        "daily_output_target": 1,
+        "weekly_batching": true,
+        "manual_override_allowed": true
+    },
+    "post_monetization_upgrades": {
+        "enabled_only_after_approval": true,
+        "allowed_upgrades": [
+            "neural_tts",
+            "paid_llm_api",
+            "full_upload_automation",
+            "multi_platform_distribution"
+        ]
+    }
+}

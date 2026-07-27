@@ -1,0 +1,14 @@
+{
+  "checkpoint": "final_approval",
+  "decision": "APPROVED",
+  "vote": {
+    "model": "Qwen_Safety",
+    "checkpoint": "final_approval",
+    "decision": "APPROVE",
+    "reason": "Content is high-quality, educational and suitable for all ages.",
+    "confidence": 1,
+    "recommendations": [],
+    "validated_at": "2025-12-19T09:16:20.933Z"
+  },
+  "timestamp": "2025-12-19T09:16:20.933Z"
+}

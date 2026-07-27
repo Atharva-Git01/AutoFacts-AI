@@ -1,0 +1,21 @@
+{
+  "workflowId": "workflow_1766408639330",
+  "startTime": "2025-12-22T13:03:59.330Z",
+  "steps": [
+    {
+      "step": 1,
+      "name": "trend_discovery",
+      "status": "completed",
+      "count": 3
+    },
+    {
+      "step": 2,
+      "name": "deduplication",
+      "status": "completed",
+      "count": 3
+    }
+  ],
+  "status": "failed",
+  "error": "Failed to validate facts: Failed to generate response: timeout of 60000ms exceeded",
+  "endTime": "2025-12-22T13:05:17.515Z"
+}

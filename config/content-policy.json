@@ -1,0 +1,55 @@
+{
+    "allowed_categories": [
+        "human_psychology_non_medical",
+        "brain_facts_non_diagnostic",
+        "space_facts",
+        "ancient_history_pre_1900",
+        "animal_facts"
+    ],
+    "blocked_categories": [
+        "medical_advice",
+        "financial_advice",
+        "politics",
+        "news",
+        "speculative_science",
+        "opinion_based_content"
+    ],
+    "anti_hallucination_words": [
+        "may",
+        "might",
+        "could",
+        "possibly",
+        "probably",
+        "scientists say",
+        "studies show",
+        "research suggests",
+        "experts believe",
+        "some think",
+        "it is believed",
+        "allegedly"
+    ],
+    "max_words_per_fact": 12,
+    "max_hashtags": 5,
+    "council_prompts": {
+        "script_validation": "You are a fact-checker in an LLM Council. Review the following script for a YouTube Short. Check for: 1) Factual accuracy, 2) No medical/financial/political advice, 3) No speculative language, 4) Appropriate for general audience. Respond with APPROVE or REJECT and a brief reason.",
+        "metadata_validation": "You are a content policy reviewer in an LLM Council. Review the following YouTube metadata (title, description, hashtags). Check for: 1) No clickbait, 2) Accurate representation of content, 3) Appropriate hashtags, 4) YouTube policy compliance. Respond with APPROVE or REJECT and a brief reason.",
+        "final_approval": "You are the final reviewer in an LLM Council. This content has passed initial checks. Perform a final safety and quality review before upload. Respond with APPROVE or REJECT and a brief reason."
+    },
+    "template_variations": {
+        "text_positions": [
+            "top",
+            "center",
+            "bottom"
+        ],
+        "text_animations": [
+            "fade",
+            "slide",
+            "none"
+        ],
+        "background_styles": [
+            "static",
+            "slow_zoom",
+            "pan"
+        ]
+    }
+}

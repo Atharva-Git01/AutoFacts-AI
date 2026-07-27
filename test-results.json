@@ -1,0 +1,117 @@
+{
+  "timestamp": "2025-12-19T09:14:07.083Z",
+  "topic": "Black holes warp spacetime",
+  "stages": [
+    {
+      "stage": "script_generation",
+      "status": "success",
+      "data": {
+        "facts": [
+          "Black holes distort spacetime around them.",
+          "Gravity from black holes warps nearby space."
+        ],
+        "category": "space_facts",
+        "hook": "Cosmic secrets hidden in warped spacetime",
+        "topic": "Black holes warp spacetime",
+        "model": "llama3:8b",
+        "generated_at": "2025-12-19T09:14:15.873Z"
+      }
+    },
+    {
+      "stage": "script_validation",
+      "status": "APPROVED",
+      "data": {
+        "checkpoint": "script_validation",
+        "decision": "APPROVED",
+        "votes": [
+          {
+            "model": "LLaMA_3.1",
+            "decision": "APPROVE",
+            "reason": "Script meets generation criteria",
+            "confidence": 0.85
+          },
+          {
+            "model": "DeepSeek_R1",
+            "decision": "APPROVE",
+            "reason": "Both facts are accurate with minor refinement needed.",
+            "confidence": 0.95
+          },
+          {
+            "model": "Qwen_Safety",
+            "decision": "APPROVE",
+            "reason": "All facts are accurate and suitable for a general audience.",
+            "confidence": 1
+          }
+        ],
+        "approvals": 3,
+        "rejections": 0,
+        "totalVotes": 3,
+        "tieBreaker": null,
+        "routerRejected": false,
+        "timestamp": "2025-12-19T09:15:24.555Z"
+      }
+    },
+    {
+      "stage": "metadata_generation",
+      "status": "success",
+      "data": {
+        "title": "Black holes warp spacetime...",
+        "description": "Learn about Black holes warp spacetime. Black holes distort spacetime around them.",
+        "hashtags": [
+          "facts",
+          "shorts",
+          "educational",
+          "space_facts",
+          "viral"
+        ],
+        "model": "llama3:8b",
+        "generated_at": "2025-12-19T09:15:54.368Z"
+      }
+    },
+    {
+      "stage": "metadata_validation",
+      "status": "APPROVED",
+      "data": {
+        "checkpoint": "metadata_validation",
+        "decision": "APPROVED",
+        "votes": [
+          {
+            "model": "Clickbait_Detector",
+            "decision": "APPROVE",
+            "reason": "Title appears genuine",
+            "confidence": 0.8
+          },
+          {
+            "model": "Qwen_Safety",
+            "decision": "APPROVE",
+            "reason": "Metadata accurately represents content and is compliant.",
+            "confidence": 1
+          }
+        ],
+        "approvals": 2,
+        "rejections": 0,
+        "totalVotes": 2,
+        "timestamp": "2025-12-19T09:16:14.133Z"
+      }
+    },
+    {
+      "stage": "final_approval",
+      "status": "APPROVED",
+      "data": {
+        "checkpoint": "final_approval",
+        "decision": "APPROVED",
+        "vote": {
+          "model": "Qwen_Safety",
+          "checkpoint": "final_approval",
+          "decision": "APPROVE",
+          "reason": "Content is high-quality, educational and suitable for all ages.",
+          "confidence": 1,
+          "recommendations": [],
+          "validated_at": "2025-12-19T09:16:20.933Z"
+        },
+        "timestamp": "2025-12-19T09:16:20.933Z"
+      }
+    }
+  ],
+  "overall_status": "SUCCESS"
+}

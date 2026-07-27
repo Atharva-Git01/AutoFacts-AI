@@ -1,0 +1,21 @@
+{
+  "workflowId": "workflow_1766137543735",
+  "startTime": "2025-12-19T09:45:43.735Z",
+  "steps": [
+    {
+      "step": 1,
+      "name": "trend_discovery",
+      "status": "completed",
+      "count": 1
+    },
+    {
+      "step": 2,
+      "name": "deduplication",
+      "status": "completed",
+      "count": 1
+    }
+  ],
+  "status": "failed",
+  "error": "Failed to validate facts: Model did not return valid JSON format",
+  "endTime": "2025-12-19T09:47:07.076Z"
+}

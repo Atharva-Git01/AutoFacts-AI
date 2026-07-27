@@ -1,0 +1,289 @@
+{
+    "name": "AutoFacts AI - Main Workflow",
+    "nodes": [
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "hours",
+                            "hoursInterval": 12
+                        }
+                    ]
+                }
+            },
+            "name": "Cron Trigger - Every 12 Hours",
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ],
+            "id": "cron-trigger"
+        },
+        {
+            "parameters": {
+                "functionCode": "// Step 1: Trend Discovery\nconst { exec } = require('child_process');\nconst util = require('util');\nconst execPromise = util.promisify(exec);\n\ntry {\n  const { stdout, stderr } = await execPromise('node /src/workflow/trend-discovery.js');\n  \n  if (stderr) {\n    console.error('Error:', stderr);\n    return [{ json: { error: stderr, step: 'trend_discovery' } }];\n  }\n  \n  const result = JSON.parse(stdout);\n  return [{ json: { ...result, step: 'trend_discovery', status: 'completed' } }];\n} catch (error) {\n  return [{ json: { error: error.message, step: 'trend_discovery', status: 'failed' } }];\n}"
+            },
+            "name": "Step 1 - Trend Discovery",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                450,
+                300
+            ],
+            "id": "trend-discovery"
+        },
+        {
+            "parameters": {
+                "functionCode": "// Step 2: Deduplication\nconst trends = $input.first().json.trends || [];\n\nif (trends.length === 0) {\n  return [{ json: { error: 'No trends found', step: 'deduplication', status: 'failed' } }];\n}\n\n// Filter duplicates (simplified - actual logic in deduplication.js)\nconst uniqueTopics = trends.filter((topic, index) => index < 3);\n\nreturn [{ json: { topics: uniqueTopics, step: 'deduplication', status: 'completed' } }];"
+            },
+            "name": "Step 2 - Deduplication",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                650,
+                300
+            ],
+            "id": "deduplication"
+        },
+        {
+            "parameters": {
+                "functionCode": "// Step 3: Script Generation\nconst { exec } = require('child_process');\nconst util = require('util');\nconst execPromise = util.promisify(exec);\n\nconst topic = $input.first().json.topics[0];\n\ntry {\n  const command = `node /src/workflow/script-generator.js '${JSON.stringify(topic)}'`;\n  const { stdout, stderr } = await execPromise(command);\n  \n  if (stderr && !stderr.includes('warn')) {\n    return [{ json: { error: stderr, step: 'script_generation', status: 'failed' } }];\n  }\n  \n  const result = JSON.parse(stdout);\n  return [{ json: { ...result, step: 'script_generation', status: 'completed' } }];\n} catch (error) {\n  return [{ json: { error: error.message, step: 'script_generation', status: 'failed' } }];\n}"
+            },
+            "name": "Step 3 - Script Generation",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                850,
+                300
+            ],
+            "id": "script-generation"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "string": [
+                        {
+                            "value1": "={{$json.councilDecision.decision}}",
+                            "operation": "equals",
+                            "value2": "APPROVED"
+                        }
+                    ]
+                }
+            },
+            "name": "LLM Council - Script Approved?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                1050,
+                300
+            ],
+            "id": "council-script-check"
+        },
+        {
+            "parameters": {
+                "functionCode": "// Manual Review Required\nconst fs = require('fs').promises;\nconst path = require('path');\n\nconst reviewData = {\n  timestamp: new Date().toISOString(),\n  step: 'script_validation',\n  reason: 'LLM Council rejected script',\n  data: $input.first().json\n};\n\nconst reviewDir = '/data/manual-review';\nconst filename = `review_${Date.now()}.json`;\n\nawait fs.mkdir(reviewDir, { recursive: true });\nawait fs.writeFile(\n  path.join(reviewDir, filename),\n  JSON.stringify(reviewData, null, 2)\n);\n\nreturn [{ json: { status: 'manual_review_required', filename } }];"
+            },
+            "name": "Flag for Manual Review",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                1050,
+                500
+            ],
+            "id": "manual-review-flag"
+        },
+        {
+            "parameters": {
+                "functionCode": "// Step 5: Video Assembly\nconst { exec } = require('child_process');\nconst util = require('util');\nconst execPromise = util.promisify(exec);\n\nconst script = $input.first().json.script;\nconst metadata = $input.first().json.metadata || {};\n\ntry {\n  const command = `node /src/video/ffmpeg-renderer.js '${JSON.stringify(script)}' '${JSON.stringify(metadata)}'`;\n  const { stdout, stderr } = await execPromise(command);\n  \n  if (stderr && !stderr.includes('warn')) {\n    return [{ json: { error: stderr, step: 'video_assembly', status: 'failed' } }];\n  }\n  \n  const result = JSON.parse(stdout);\n  return [{ json: { ...result, step: 'video_assembly', status: 'completed' } }];\n} catch (error) {\n  return [{ json: { error: error.message, step: 'video_assembly', status: 'failed' } }];\n}"
+            },
+            "name": "Step 5 - Video Assembly",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                1250,
+                300
+            ],
+            "id": "video-assembly"
+        },
+        {
+            "parameters": {
+                "functionCode": "// Step 6: Metadata Generation\nconst { exec } = require('child_process');\nconst util = require('util');\nconst execPromise = util.promisify(exec);\n\nconst script = $input.first().json.script;\n\ntry {\n  const command = `node /src/workflow/metadata-generator.js '${JSON.stringify(script)}'`;\n  const { stdout, stderr } = await execPromise(command);\n  \n  if (stderr && !stderr.includes('warn')) {\n    return [{ json: { error: stderr, step: 'metadata_generation', status: 'failed' } }];\n  }\n  \n  const result = JSON.parse(stdout);\n  return [{ json: { ...result, step: 'metadata_generation', status: 'completed' } }];\n} catch (error) {\n  return [{ json: { error: error.message, step: 'metadata_generation', status: 'failed' } }];\n}"
+            },
+            "name": "Step 6 - Metadata Generation",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                1450,
+                300
+            ],
+            "id": "metadata-generation"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "string": [
+                        {
+                            "value1": "={{$json.councilDecision.decision}}",
+                            "operation": "equals",
+                            "value2": "APPROVED"
+                        }
+                    ]
+                }
+            },
+            "name": "LLM Council - Metadata Approved?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                1650,
+                300
+            ],
+            "id": "council-metadata-check"
+        },
+        {
+            "parameters": {
+                "functionCode": "// Step 8: Upload Preparation\nconst { exec } = require('child_process');\nconst util = require('util');\nconst execPromise = util.promisify(exec);\n\nconst video = $input.first().json.video;\nconst metadata = $input.first().json.metadata;\nconst script = $input.first().json.script;\n\ntry {\n  const command = `node /src/upload/manual-prep.js '${JSON.stringify({ video, metadata, script })}'`;\n  const { stdout, stderr } = await execPromise(command);\n  \n  if (stderr && !stderr.includes('warn')) {\n    return [{ json: { error: stderr, step: 'upload_preparation', status: 'failed' } }];\n  }\n  \n  const result = JSON.parse(stdout);\n  return [{ json: { ...result, step: 'upload_preparation', status: 'completed' } }];\n} catch (error) {\n  return [{ json: { error: error.message, step: 'upload_preparation', status: 'failed' } }];\n}"
+            },
+            "name": "Step 8 - Upload Preparation",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                1850,
+                300
+            ],
+            "id": "upload-preparation"
+        },
+        {
+            "parameters": {
+                "functionCode": "// Workflow Complete\nconst result = $input.first().json;\n\nconsole.log('✅ Workflow completed successfully!');\nconsole.log('Video:', result.video?.filename);\nconsole.log('Upload #:', result.uploadNumber);\n\nreturn [{ json: { ...result, workflow_status: 'completed', completed_at: new Date().toISOString() } }];"
+            },
+            "name": "Workflow Complete",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                2050,
+                300
+            ],
+            "id": "workflow-complete"
+        }
+    ],
+    "connections": {
+        "Cron Trigger - Every 12 Hours": {
+            "main": [
+                [
+                    {
+                        "node": "Step 1 - Trend Discovery",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Step 1 - Trend Discovery": {
+            "main": [
+                [
+                    {
+                        "node": "Step 2 - Deduplication",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Step 2 - Deduplication": {
+            "main": [
+                [
+                    {
+                        "node": "Step 3 - Script Generation",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Step 3 - Script Generation": {
+            "main": [
+                [
+                    {
+                        "node": "LLM Council - Script Approved?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "LLM Council - Script Approved?": {
+            "main": [
+                [
+                    {
+                        "node": "Step 5 - Video Assembly",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Flag for Manual Review",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Step 5 - Video Assembly": {
+            "main": [
+                [
+                    {
+                        "node": "Step 6 - Metadata Generation",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Step 6 - Metadata Generation": {
+            "main": [
+                [
+                    {
+                        "node": "LLM Council - Metadata Approved?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "LLM Council - Metadata Approved?": {
+            "main": [
+                [
+                    {
+                        "node": "Step 8 - Upload Preparation",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Flag for Manual Review",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Step 8 - Upload Preparation": {
+            "main": [
+                [
+                    {
+                        "node": "Workflow Complete",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    }
+}
