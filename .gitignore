@@ -45,3 +45,8 @@ temp/
 secrets/
 *.key
 *.pem
+
+# Debug output
+pipeline-debug.txt
+ffmpeg-test-output.txt
+test-results.json
