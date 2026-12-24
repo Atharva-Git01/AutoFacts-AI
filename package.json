@@ -2,10 +2,10 @@
     "name": "autofacts-ai",
     "version": "1.0.0",
     "description": "Automated YouTube Shorts content generation system with LLM Council oversight",
-    "main": "src/index.js",
+    "main": "src/workflow/main.js",
     "type": "module",
     "scripts": {
-        "start": "node src/index.js",
+        "start": "node src/workflow/main.js",
         "workflow": "node src/workflow/main.js",
         "analytics": "node src/analytics/view-report.js",
         "test:council": "node tests/test-council.js",
