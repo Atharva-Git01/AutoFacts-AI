@@ -126,8 +126,6 @@ YOUTUBE_API_KEY=AIzaYOUR_YOUTUBE_KEY_HERE
 
 ```bash
 # In project root directory
-cd C:\Users\asr26\OneDrive\Desktop\Reaper\MyProjects\AutoFacts_AI
-
 # Copy template
 copy .env.example .env
 ```

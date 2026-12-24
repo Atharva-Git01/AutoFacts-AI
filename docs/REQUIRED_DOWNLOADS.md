@@ -85,14 +85,14 @@ After downloading each file, move it to the appropriate directory:
 
 ```powershell
 # Example: Move checkpoint models
-Move-Item "C:\Users\asr26\Downloads\z_image_turbo_bf16.safetensors" "C:\ComfyUI\models\checkpoints\"
-Move-Item "C:\Users\asr26\Downloads\gwen_3_4b.safetensors" "C:\ComfyUI\models\checkpoints\"
+Move-Item "$env:USERPROFILE\Downloads\z_image_turbo_bf16.safetensors" "C:\ComfyUI\models\checkpoints\"
+Move-Item "$env:USERPROFILE\Downloads\gwen_3_4b.safetensors" "C:\ComfyUI\models\checkpoints\"
 
 # Move VAE/AutoEncoder
-Move-Item "C:\Users\asr26\Downloads\ae.safetensors" "C:\ComfyUI\models\vae\"
+Move-Item "$env:USERPROFILE\Downloads\ae.safetensors" "C:\ComfyUI\models\vae\"
 
 # Move LoRA/Style models
-Move-Item "C:\Users\asr26\Downloads\pixel_art_style_z_image_turbo.safetensors" "C:\ComfyUI\models\loras\"
+Move-Item "$env:USERPROFILE\Downloads\pixel_art_style_z_image_turbo.safetensors" "C:\ComfyUI\models\loras\"
 ```
 
 ### Step 3: Verify Installation

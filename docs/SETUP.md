@@ -53,7 +53,7 @@ ffmpeg -version
 ### Step 1: Install Node Dependencies
 
 ```bash
-cd C:\Users\asr26\OneDrive\Desktop\Reaper\MyProjects\AutoFacts_AI
+# Run in the project root folder
 npm install
 ```
 
@@ -246,7 +246,7 @@ To run workflow automatically every 12 hours:
 4. Action: Start a program
 5. Program: `node`
 6. Arguments: `src/workflow/main.js`
-7. Start in: `C:\Users\asr26\OneDrive\Desktop\Reaper\MyProjects\AutoFacts_AI`
+7. Start in: the project root folder
 
 ### Option 2: n8n Workflow (Recommended)
 

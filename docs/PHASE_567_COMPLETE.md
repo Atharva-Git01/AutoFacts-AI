@@ -5,7 +5,7 @@
 ### Phase 5: n8n Workflow Automation
 
 #### n8n Workflow JSON
-**File:** [`n8n-workflows/autofacts-main-workflow.json`](file:///C:/Users/asr26/OneDrive/Desktop/Reaper/MyProjects/AutoFacts_AI/n8n-workflows/autofacts-main-workflow.json)
+**File:** [`n8n-workflows/autofacts-main-workflow.json`](../n8n-workflows/autofacts-main-workflow.json)
 
 Complete n8n workflow with:
 - ✅ Cron trigger (every 12 hours)
@@ -25,7 +25,7 @@ Complete n8n workflow with:
 ### Phase 6: Upload & Analytics System
 
 #### YouTube API Integration
-**File:** [`src/upload/youtube-api.js`](file:///C:/Users/asr26/OneDrive/Desktop/Reaper/MyProjects/AutoFacts_AI/src/upload/youtube-api.js)
+**File:** [`src/upload/youtube-api.js`](../src/upload/youtube-api.js)
 
 Features:
 - ✅ YouTube Data API v3 integration
@@ -37,7 +37,7 @@ Features:
 **Note:** Full automated upload requires OAuth2 setup. For now, manual upload process is used for first 50 videos.
 
 #### Analytics Tracker
-**File:** [`src/analytics/tracker.js`](file:///C:/Users/asr26/OneDrive/Desktop/Reaper/MyProjects/AutoFacts_AI/src/analytics/tracker.js)
+**File:** [`src/analytics/tracker.js`](../src/analytics/tracker.js)
 
 Features:
 - ✅ Video performance tracking (views, likes, retention, subscribers)
@@ -53,7 +53,7 @@ npm run analytics
 ```
 
 #### Analytics Report Viewer
-**File:** [`src/analytics/view-report.js`](file:///C:/Users/asr26/OneDrive/Desktop/Reaper/MyProjects/AutoFacts_AI/src/analytics/view-report.js)
+**File:** [`src/analytics/view-report.js`](../src/analytics/view-report.js)
 
 CLI tool to view:
 - Content statistics (videos, views, likes, subscribers)
@@ -65,7 +65,7 @@ CLI tool to view:
 ### Phase 7: Risk Controls & Safety
 
 #### Template Variation System
-**File:** [`src/video/template-variation.js`](file:///C:/Users/asr26/OneDrive/Desktop/Reaper/MyProjects/AutoFacts_AI/src/video/template-variation.js)
+**File:** [`src/video/template-variation.js`](../src/video/template-variation.js)
 
 Anti-spam features:
 - ✅ Randomized text positions (top, center, bottom)

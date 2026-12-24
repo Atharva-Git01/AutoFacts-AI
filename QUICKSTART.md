@@ -112,7 +112,6 @@ dir data\council-logs
 
 - [README.md](README.md) - Complete overview
 - [docs/SETUP.md](docs/SETUP.md) - Detailed setup
-- [Walkthrough](C:\Users\asr26\.gemini\antigravity\brain\6bef18a8-0edd-400f-a892-5a65422e3566\walkthrough.md) - Implementation details
 
 ---
 

@@ -13,8 +13,6 @@ The Stable Diffusion 1.5 model has been successfully downloaded and installed:
 
 I tested image generation through the ComfyUI web interface and it's working perfectly!
 
-![ComfyUI Generation Result](C:/Users/asr26/.gemini/antigravity/brain/1c65ec04-a0e6-4006-a091-e3500c16fa53/comfyui_generation_result_1766407643304.png)
-
 ---
 
 ## ⚠️ API Integration Issue

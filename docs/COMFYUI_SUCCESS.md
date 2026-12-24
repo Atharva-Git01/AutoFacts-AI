@@ -37,9 +37,7 @@ All models have been installed and ComfyUI is now running successfully!
 
 ## 🖥️ ComfyUI Web Interface
 
-The ComfyUI interface is now accessible and ready to use:
-
-![ComfyUI Interface](C:/Users/asr26/.gemini/antigravity/brain/1c65ec04-a0e6-4006-a091-e3500c16fa53/comfyui_loaded_1766400606721.png)
+The ComfyUI interface is now accessible and ready to use.
 
 ---
 
