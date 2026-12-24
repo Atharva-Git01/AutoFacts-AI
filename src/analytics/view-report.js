@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import AnalyticsTracker from '../analytics/tracker.js';
 
 /**
@@ -44,7 +45,7 @@ async function main() {
 }
 
 // Run if executed directly
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     main();
 }
 

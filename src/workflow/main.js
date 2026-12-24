@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import fs from 'fs/promises';
 import path from 'path';
 import LLMCouncil from '../llm/council.js';
@@ -176,7 +177,7 @@ class MainWorkflow {
 }
 
 // Execute workflow if run directly
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const workflow = new MainWorkflow();
     workflow.execute()
         .then(() => {
