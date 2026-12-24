@@ -1,372 +1,135 @@
-# AutoFacts AI 🤖🎬
+# AutoFacts AI
 
-**Automated YouTube Shorts Content Generation System with LLM Council Oversight**
+AutoFacts AI is built to make a short upright video of computer-drawn pictures about a few facts, with a title, description and hashtags ready for you to upload by hand. The video has no voice, no music and no words on screen, so it is raw material for a creator or small business, not a finished post.
 
-Generate high-quality, factual YouTube Shorts content automatically using AI, optimized for fastest monetization.
+**Status:** unfinished prototype. The program installs and starts, but all 12 run records saved in this repository are marked "failed", so do not expect a finished video on the first try.
 
----
+## What it does
 
-## 🎯 Project Overview
+- Writes 1 to 3 short facts and an opening line with a language model that runs on your own computer.
+- Has other local models review the script and the upload text before going further.
+- Draws one picture per fact and joins them into a 1080x1920 (9:16) silent MP4, 5 seconds per picture.
+- Writes a title, description and 5 hashtags.
+- Saves an upload sheet with the text and the steps for uploading in YouTube Studio. It does not upload anything.
 
-AutoFacts AI is a **zero-cost, semi-automated** content creation system that:
+Without a Perplexity key (a paid online search service), the topic comes from a built-in list of three, and a plain run picks the first one, "Black Holes". There is no command-line option to choose a topic. With a key, topics are fetched and checked online.
 
-- 🔍 Discovers trending topics using **Perplexity Premium**
-- ✍️ Generates factual scripts with **ChatGPT 5.0 Go**
-- ✅ Validates content through **LLM Council** (3-model consensus)
-- 🎬 Creates 9:16 vertical videos with **FFmpeg**
-- 📤 Prepares content for YouTube Shorts upload
-- 📊 Tracks progress toward monetization
+## How it works
 
-### LLM Council Architecture
+```mermaid
+flowchart TD
+    A["Pick a topic"] --> B["LLaMA 3 writes the script"]
+    B --> C["Script vote"]
+    C --> D["ComfyUI draws one picture per fact"]
+    D --> E["FFmpeg joins the pictures into a video"]
+    E --> F["LLaMA 3 writes title, description, hashtags"]
+    F --> G["Upload text vote"]
+    G --> H["Qwen gives final approval"]
+    H --> I["Upload sheet for manual upload"]
+```
 
-The system uses a **3-model council** for quality control:
+The code calls the review step a "council". This is how the votes really count with the default settings. The reviewers are language models answering from memory, with no web search or source lookup, so **check every fact yourself before publishing**.
 
-| Model | Role | Responsibilities |
-|-------|------|------------------|
-| **ChatGPT 5.0 Go** | Content Generator | Script generation, metadata creation |
-| **Gemini 3 Pro** | Quality Control & Tie-Breaker | Fact safety, policy compliance, final approval |
-| **Perplexity Premium** | Trend Analyst & Fact-Checker | Trend discovery, fact verification |
+**Script vote.** First, plain code rejects any script containing words such as "may" or "probably". Then three votes are counted and two approvals pass:
 
-**Consensus Rules:**
-- ✅ **APPROVED**: 2 out of 3 models approve
-- ❌ **REJECTED**: 2 out of 3 models reject
-- ⚖️ **Tie-Breaker**: Gemini 3 Pro decides
+| Vote | What happens |
+|---|---|
+| LLaMA 3 | Always "approve". It is fixed in the code and nothing is evaluated. |
+| DeepSeek R1 | Reads the facts and approves or rejects. |
+| Qwen 2.5 | Reads the script for accuracy and safety and approves or rejects. |
 
----
+Because one vote is already given, a script passes if **either** DeepSeek or Qwen approves. It is rejected only when both reject. The tie-breaker in the code can never be reached with these settings.
 
-## 📋 Features
+**Upload text vote.** One vote is a fixed list of clickbait phrases checked against the title, the other is Qwen. One approval is enough, so Qwen's rejection alone does not stop it.
 
-### Content Generation
-- ✅ Trending topic discovery (real-time)
-- ✅ 7-day topic deduplication
-- ✅ 1-3 facts per video (max 12 words each)
-- ✅ Anti-hallucination filters
-- ✅ Category-based content (space, psychology, history, animals, brain facts)
+**Final approval.** Qwen alone decides, and a rejection stops the run.
 
-### Quality Control
-- ✅ LLM Council validation at 3 checkpoints
-- ✅ Automatic regeneration (max 2 attempts)
-- ✅ Manual review flagging
-- ✅ Content policy enforcement
+A rejected script or upload text is generated again up to 2 more times, then the run is flagged for manual review.
 
-### Video Production
-- ✅ 9:16 aspect ratio (1080x1920)
-- ✅ 25-40 second duration
-- ✅ Text overlays with fade effects
-- ✅ Category-specific backgrounds
-- ✅ Thumbnail generation
+## Getting started
 
-### Upload Management
-- ✅ First 50 videos: **Manual upload** (with detailed instructions)
-- ✅ After 50: **Automated upload** via YouTube API
-- ✅ Upload tracking and progress monitoring
+You need all of these:
 
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-1. **Node.js** (v18 or higher)
-2. **Docker Desktop** (for n8n)
-3. **FFmpeg** ([Download here](https://ffmpeg.org/download.html))
-4. **API Keys** (see below)
-
-### Installation
+1. [Node.js](https://nodejs.org) 18 or newer.
+2. [FFmpeg](https://ffmpeg.org/download.html), available on your PATH.
+3. [Ollama](https://ollama.com), running on port 11434, with these models:
 
 ```bash
-# Clone or navigate to project directory
-cd AutoFacts_AI
+ollama pull llama3:8b
+ollama pull deepseek-r1:7b
+ollama pull qwen2.5:7b-instruct
+ollama pull phi3:mini
+```
 
-# Install dependencies
+`phi3:mini` is used by the `test:ollama` and `test:council` checks, not by the main run.
+
+4. [ComfyUI](https://github.com/comfyanonymous/ComfyUI), running at `http://127.0.0.1:8188`, with the file `v1-5-pruned-emaonly.safetensors` (Stable Diffusion 1.5) in its `models/checkpoints` folder. The model name is fixed in the code.
+
+Then install and run:
+
+```bash
+git clone https://github.com/Atharva-Git01/AutoFacts-AI.git
+cd AutoFacts-AI
 npm install
-
-# Copy environment template
-copy .env.example .env
-
-# Edit .env and add your API keys
-notepad .env
-
-# Start Docker (n8n)
-npm run docker:up
-
-# Run workflow
-npm run workflow
+npm start
 ```
 
----
+Settings are optional. To change them, copy the example file first with `cp .env.example .env`.
 
-## 🔑 Required API Keys
+A full run ends with "WORKFLOW COMPLETED SUCCESSFULLY" and leaves:
 
-Add these to your `.env` file:
+- the video in `output/videos/`
+- the upload sheet in `output/upload-instructions/`, starting with `upload_001.txt`
+- a record of the run in `data/workflow-results/`
 
-### 1. OpenAI (ChatGPT 5.0 Go)
+If Ollama is not running, the run stops at script writing with "Ollama server is not running. Please start Ollama first."
+
+## Configuration
+
+| Variable | Purpose | Required |
+|---|---|---|
+| `OLLAMA_BASE_URL` | Ollama address | No |
+| `OLLAMA_SCRIPT_MODEL`, `OLLAMA_FACT_MODEL`, `OLLAMA_SAFETY_MODEL`, `OLLAMA_ROUTER_MODEL` | Model names | No |
+| `COMFY_API_URL`, `COMFY_TIMEOUT` | ComfyUI address and request time limit | No |
+| `VIDEO_WIDTH`, `VIDEO_HEIGHT` | Size of the final video | No |
+| `MIN_FACTS_PER_VIDEO`, `MAX_FACTS_PER_VIDEO` | Number of facts (default 1 to 3) | No |
+| `COUNCIL_CONSENSUS_THRESHOLD` | Approvals needed for a script (default 2) | No |
+| `MAX_REGENERATION_ATTEMPTS` | Retries after a rejection (default 2) | No |
+| `BANNED_WORDS` | Words that block a script | No |
+| `PERPLEXITY_API_KEY` | Online topic search | No |
+
+Other entries in `.env.example` are left over from earlier versions.
+
+## Checks
+
+These are manual check scripts, not an automated test suite.
+
+| Command | What it checks | Needs |
+|---|---|---|
+| `npm run test:ollama` | Each of the four models answers | Ollama |
+| `npm run test:comfyui` | ComfyUI is reachable and lists its models | ComfyUI |
+| `npm run test:video` | Makes a video from a fixed sample script | ComfyUI, FFmpeg |
+| `npm run test:council` | Script, votes and upload text, without video | Ollama |
+| `npm run test:e2e` | The whole run with a fixed topic | Everything |
+
+## Project structure
+
 ```
-OPENAI_API_KEY=sk-...
-```
-Get from: https://platform.openai.com/api-keys
-
-### 2. Google AI (Gemini 3 Pro)
-```
-GOOGLE_AI_API_KEY=...
-```
-Get from: https://aistudio.google.com/app/apikey
-
-### 3. Perplexity (Premium)
-```
-PERPLEXITY_API_KEY=pplx-...
-```
-Get from: https://www.perplexity.ai/settings/api
-
-### 4. YouTube Data API v3 (for post-warmup automation)
-```
-YOUTUBE_API_KEY=...
-```
-Get from: https://console.cloud.google.com/apis/credentials
-
-> **Note**: YouTube API is only needed after 50 manual uploads
-
----
-
-## 📁 Project Structure
-
-```
-AutoFacts_AI/
-├── src/
-│   ├── llm/
-│   │   ├── chatgpt-client.js      # ChatGPT API integration
-│   │   ├── gemini-client.js       # Gemini API integration
-│   │   ├── perplexity-client.js   # Perplexity API integration
-│   │   └── council.js             # LLM Council orchestration
-│   ├── workflow/
-│   │   ├── trend-discovery.js     # Trend discovery module
-│   │   ├── deduplication.js       # Topic deduplication
-│   │   ├── script-generator.js    # Script generation
-│   │   ├── metadata-generator.js  # Metadata generation
-│   │   └── main.js                # Main workflow orchestrator
-│   ├── video/
-│   │   └── ffmpeg-renderer.js     # Video rendering
-│   └── upload/
-│       └── manual-prep.js         # Manual upload preparation
-├── config/
-│   └── content-policy.json        # Content policies & rules
-├── data/                          # Storage for logs & history
-├── output/
-│   ├── videos/                    # Generated videos
-│   ├── scripts/                   # Approved scripts
-│   ├── metadata/                  # Approved metadata
-│   └── upload-instructions/       # Manual upload guides
-├── n8n-workflows/                 # n8n workflow definitions
-├── docker-compose.yml             # Docker configuration
-├── package.json                   # Node.js dependencies
-└── .env                           # API keys (create from .env.example)
+src/workflow/   the steps of a run; main.js is the start point
+src/llm/        model clients and the voting
+src/image/      ComfyUI client
+src/video/      joins pictures into a video
+src/upload/     writes the upload sheet
+data/           templates, run records and vote logs
 ```
 
----
+## Limits
 
-## 🎬 Workflow Steps
-
-The system executes these steps automatically:
-
-1. **Trend Discovery** → Perplexity finds trending topics
-2. **Deduplication** → Filters out topics used in last 7 days
-3. **Script Generation** → ChatGPT creates factual script
-4. **LLM Council Validation #1** → Validates script
-5. **Video Assembly** → FFmpeg renders 9:16 video
-6. **Metadata Generation** → ChatGPT creates title/description/hashtags
-7. **LLM Council Validation #2** → Validates metadata
-8. **Final Approval** → Gemini performs final safety check
-9. **Upload Preparation** → Creates manual upload instructions
-
----
-
-## 📤 Manual Upload Process (First 50 Videos)
-
-After each workflow run, you'll find upload instructions in:
-```
-output/upload-instructions/upload_001.txt
-```
-
-**Steps:**
-1. Open the `.txt` file for detailed instructions
-2. Go to [YouTube Studio](https://studio.youtube.com)
-3. Upload the video file (location in instructions)
-4. Copy/paste the provided title, description, and hashtags
-5. Set as "Not made for kids", Category: Education
-6. Publish as Public
-
-**Why manual uploads?**
-- Establishes channel credibility
-- Avoids YouTube spam detection
-- Builds organic growth pattern
-
-After 50 uploads, automation will be enabled automatically.
-
----
-
-## 🏛️ LLM Council Decision Making
-
-### Script Validation Checkpoint
-```
-Gemini 3 Pro:    ✅ APPROVE (Confidence: 0.85)
-Perplexity:      ✅ APPROVE (Confidence: 0.90)
-Decision:        ✅ APPROVED (2/2 votes)
-```
-
-### Metadata Validation Checkpoint
-```
-Gemini 3 Pro:    ✅ APPROVE (Confidence: 0.88)
-ChatGPT:         ❌ REJECT (Clickbait detected)
-Decision:        ❌ REJECTED (1/2 votes)
-Action:          Regenerate metadata
-```
-
-### Final Approval
-```
-Gemini 3 Pro:    ✅ APPROVE (Confidence: 0.92)
-Decision:        ✅ APPROVED - Ready for upload
-```
-
----
-
-## 🛡️ Content Safety
-
-### Allowed Categories
-✅ Human psychology (non-medical)  
-✅ Brain facts (non-diagnostic)  
-✅ Space facts  
-✅ Ancient history (pre-1900)  
-✅ Animal facts  
-
-### Blocked Categories
-❌ Medical advice  
-❌ Financial advice  
-❌ Politics  
-❌ News  
-❌ Speculative science  
-❌ Opinion-based content  
-
-### Anti-Hallucination Filters
-Blocked words: "may", "might", "could", "possibly", "probably", "scientists say", "studies show"
-
----
-
-## 📊 Monitoring Progress
-
-### Upload Progress
-```bash
-# Check upload count
-cat data/upload-log.template.json
-```
-
-### Workflow Results
-```bash
-# View latest workflow result
-dir data\workflow-results
-```
-
-### Council Decisions
-```bash
-# View council decision logs
-dir data\council-logs
-```
-
----
-
-## 🔧 Configuration
-
-Edit `.env` to customize:
-
-```bash
-# Workflow
-MAX_VIDEOS_PER_DAY=2
-CRON_SCHEDULE=0 */12 * * *
-TOPIC_DEDUP_DAYS=7
-
-# Video
-VIDEO_MIN_DURATION=25
-VIDEO_MAX_DURATION=40
-MIN_FACTS_PER_VIDEO=1
-MAX_FACTS_PER_VIDEO=3
-
-# LLM Council
-COUNCIL_MIN_APPROVALS=2
-MAX_REGENERATION_ATTEMPTS=2
-```
-
----
-
-## 🎯 Monetization Strategy
-
-### YouTube Shorts Requirements
-- ✅ 1,000 subscribers
-- ✅ 10 million Shorts views (90 days)
-
-### System Optimization
-- **Daily output**: 1-2 videos
-- **Quality focus**: LLM Council ensures high standards
-- **Consistency**: Automated workflow runs every 12 hours
-- **Engagement**: Trending topics + factual content
-
-**Estimated timeline**: 3-6 months to monetization (varies by content performance)
-
----
-
-## 🐛 Troubleshooting
-
-### FFmpeg not found
-```bash
-# Windows: Add FFmpeg to PATH
-# Or specify path in code: ffmpeg.setFfmpegPath('C:\\path\\to\\ffmpeg.exe')
-```
-
-### API Key errors
-```bash
-# Verify .env file exists and contains valid keys
-cat .env
-```
-
-### Docker issues
-```bash
-# Restart Docker containers
-npm run docker:down
-npm run docker:up
-```
-
----
-
-## 📚 Additional Documentation
-
-- [Setup Guide](docs/SETUP.md) - Detailed installation instructions
-- [Workflow Guide](docs/WORKFLOW.md) - Complete workflow explanation
-- [Monetization Guide](docs/MONETIZATION.md) - YouTube monetization tracking
-
----
-
-## 🚀 Post-Monetization Upgrades
-
-After YouTube monetization approval, you can enable:
-
-- ✅ Neural TTS (ElevenLabs, Azure)
-- ✅ Premium stock footage
-- ✅ Full upload automation
-- ✅ Multi-platform distribution (Instagram, Facebook, TikTok)
-
----
-
-## 📝 License
-
-MIT License - See LICENSE file for details
-
----
-
-## 🤝 Support
-
-For issues or questions:
-1. Check documentation in `docs/` folder
-2. Review workflow logs in `data/workflow-results/`
-3. Check council decision logs in `data/council-logs/`
-
----
-
-**Built with ❤️ for content creators aiming for YouTube monetization**
+- **Past runs.** The 12 stored records ended in request errors, model time-outs, a model reply that could not be read, and code errors. They predate the recent setup repairs. A full run with the models has not been repeated since. Local models can be slow, and each model call gives up after 3 minutes.
+- No voice, music, subtitles or on-screen text.
+- No automatic YouTube upload.
+- Topic repeat protection does not work: it reads a different file from the one it writes.
+- A banned word in a generated fact ends the run instead of retrying. The check also matches inside longer words.
+- A successful run writes its upload count into the tracked file `data/upload-log.template.json`.
+- `npm run analytics` prints a report, but the run never records any figures into it.
+- The `docs/` folder, the n8n workflow and the `.bat` helpers come from earlier stages and may not match the code. The n8n workflow is not usable as it is.
