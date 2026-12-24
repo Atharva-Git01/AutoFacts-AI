@@ -10,7 +10,6 @@
         "analytics": "node src/analytics/view-report.js",
         "test:ollama": "node test-ollama-setup.js",
         "test:comfyui": "node test-comfyui-api.js",
-        "test:ffmpeg": "node test-ffmpeg-simple.js",
         "test:council": "node test-local-workflow.js",
         "test:video": "node test-video-generation.js",
         "test:e2e": "node test-workflow-manual.js",
