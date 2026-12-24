@@ -16,17 +16,15 @@ Without a Perplexity key (a paid online search service), the topic comes from a 
 
 ## How it works
 
-```mermaid
-flowchart TD
-    A["Pick a topic"] --> B["LLaMA 3 writes the script"]
-    B --> C["Script vote"]
-    C --> D["ComfyUI draws one picture per fact"]
-    D --> E["FFmpeg joins the pictures into a video"]
-    E --> F["LLaMA 3 writes title, description, hashtags"]
-    F --> G["Upload text vote"]
-    G --> H["Qwen gives final approval"]
-    H --> I["Upload sheet for manual upload"]
-```
+1. Pick a topic.
+2. LLaMA 3 writes the script.
+3. The script goes to a vote.
+4. ComfyUI draws one picture per fact.
+5. FFmpeg joins the pictures into a video.
+6. LLaMA 3 writes the title, description and hashtags.
+7. The upload text goes to a vote.
+8. Qwen gives final approval.
+9. An upload sheet is saved, for uploading by hand.
 
 The code calls the review step a "council". This is how the votes really count with the default settings. The reviewers are language models answering from memory, with no web search or source lookup, so **check every fact yourself before publishing**.
 
